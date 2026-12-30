@@ -1,0 +1,899 @@
+{
+  "meta": {
+    "lastUpdated": "2026-12-30T11:20:04Z",
+    "source": "FRED (St. Louis Fed) + CFTC Open API + Yahoo Finance",
+    "version": "1.1.0"
+  },
+  "regime": {
+    "cyclePhase": "Expansion",
+    "riskMode": "Risk-On",
+    "riskScore": 40,
+    "growthMomentum": 0.07,
+    "inflationTrend": 1.18,
+    "liquidityScore": 0.52,
+    "summary": "Aktuelles Regime: Expansion (Risk-On, Risk-Score +40). US-Industrieproduktion liegt bei +1.8% YoY (3M-Momentum +0.07σ), Core PCE bei 3.4% YoY und 10Y-Realzinsen bei 2.87%. High-Yield-Spreads (352 bps) und VIX (15.7, Contango) bestimmen die taktische Risikobereitschaft.",
+    "centralBanks": [
+      {
+        "bank": "Federal Reserve (Fed)",
+        "currency": "USD",
+        "policyRate": 4.14,
+        "taylorImplied": 5.12,
+        "stance": "Hawkish",
+        "balanceSheetYoY": 2.7,
+        "nextMeeting": "Siehe FOMC-Kalender"
+      },
+      {
+        "bank": "European Central Bank (ECB)",
+        "currency": "EUR",
+        "policyRate": 2.75,
+        "taylorImplied": 2.5,
+        "stance": "Neutral",
+        "balanceSheetYoY": -5.5,
+        "nextMeeting": "Siehe EZB-Kalender"
+      },
+      {
+        "bank": "Bank of Japan (BoJ)",
+        "currency": "JPY",
+        "policyRate": 0.5,
+        "taylorImplied": 1.0,
+        "stance": "Hawkish",
+        "balanceSheetYoY": -1.2,
+        "nextMeeting": "Siehe BoJ-Kalender"
+      },
+      {
+        "bank": "Bank of England (BoE)",
+        "currency": "GBP",
+        "policyRate": 3.89,
+        "taylorImplied": 3.79,
+        "stance": "Neutral",
+        "balanceSheetYoY": -4.8,
+        "nextMeeting": "Siehe BoE-Kalender"
+      },
+      {
+        "bank": "Swiss National Bank (SNB)",
+        "currency": "CHF",
+        "policyRate": 0.5,
+        "taylorImplied": 0.5,
+        "stance": "Dovish",
+        "balanceSheetYoY": 0.8,
+        "nextMeeting": "Siehe SNB-Kalender"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "id": "DXY",
+      "name": "US Dollar Index",
+      "ticker": "DX-Y.NYB",
+      "assetClass": "FX",
+      "price": 106.89,
+      "change1d": 0.07,
+      "change1m": 2.39,
+      "atr20": 0.53,
+      "factors": {
+        "value": -1.36,
+        "trend": 1.07,
+        "carry": 0.83,
+        "fundamentals": 0.61
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.15,
+        "inflationSensitivity": "Positiv (Hawkish Fed)"
+      },
+      "trendMatrix": {
+        "stMA": "+",
+        "ltMA": "+",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 61.0,
+        "zScore3Y": 0.92,
+        "signal": "Neutral"
+      },
+      "thesis": "Positiver Primärtrend; ambitionierte Bewertung."
+    },
+    {
+      "id": "EURUSD",
+      "name": "Euro / US Dollar",
+      "ticker": "EURUSD=X",
+      "assetClass": "FX",
+      "price": 1.0613,
+      "change1d": -0.59,
+      "change1m": -2.93,
+      "atr20": 0.0066,
+      "factors": {
+        "value": 1.12,
+        "trend": -1.24,
+        "carry": -0.83,
+        "fundamentals": -0.49
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.2,
+        "inflationSensitivity": "Negativ"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": -12.3,
+        "zScore3Y": -1.62,
+        "signal": "Extreme Short"
+      },
+      "thesis": "Negativer Trenddruck; attraktive 3J-Bewertung; CFTC Extreme Short (Contrarian-Warnung)."
+    },
+    {
+      "id": "USDJPY",
+      "name": "US Dollar / Japanese Yen",
+      "ticker": "JPY=X",
+      "assetClass": "FX",
+      "price": 162.46,
+      "change1d": -0.08,
+      "change1m": 1.82,
+      "atr20": 0.83,
+      "factors": {
+        "value": -1.37,
+        "trend": 0.55,
+        "carry": 1.64,
+        "fundamentals": -0.27
+      },
+      "riskOverlay": {
+        "illiquidity": 0.1,
+        "tailRisk": 0.55,
+        "inflationSensitivity": "Hoch (BoJ-Pivot)"
+      },
+      "trendMatrix": {
+        "stMA": "+",
+        "ltMA": "+",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": -4.7,
+        "zScore3Y": -0.28,
+        "signal": "Neutral"
+      },
+      "thesis": "Positiver Primärtrend; ambitionierte Bewertung."
+    },
+    {
+      "id": "AUDUSD",
+      "name": "Australian Dollar / USD",
+      "ticker": "AUDUSD=X",
+      "assetClass": "FX",
+      "price": 0.6483,
+      "change1d": -0.49,
+      "change1m": -2.48,
+      "atr20": 0.0055,
+      "factors": {
+        "value": 0.6,
+        "trend": -1.36,
+        "carry": 0.2,
+        "fundamentals": 0.06
+      },
+      "riskOverlay": {
+        "illiquidity": 0.15,
+        "tailRisk": 0.4,
+        "inflationSensitivity": "Positiv (Rohstoffe)"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": -33.2,
+        "zScore3Y": -0.64,
+        "signal": "Neutral"
+      },
+      "thesis": "Negativer Trenddruck; attraktive 3J-Bewertung."
+    },
+    {
+      "id": "SPX",
+      "name": "S&P 500 Index",
+      "ticker": "^GSPC",
+      "assetClass": "Equities",
+      "price": 7393.4,
+      "change1d": -0.34,
+      "change1m": 1.31,
+      "atr20": 111.41,
+      "factors": {
+        "value": -1.06,
+        "trend": -0.28,
+        "carry": -0.1,
+        "fundamentals": -0.3
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.35,
+        "inflationSensitivity": "Negativ bei Spike"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": -4.1,
+        "zScore3Y": -0.51,
+        "signal": "Neutral"
+      },
+      "thesis": "Seitwärts-/Übergangsphase; ambitionierte Bewertung."
+    },
+    {
+      "id": "SX5E",
+      "name": "Euro Stoxx 50",
+      "ticker": "^STOXX50E",
+      "assetClass": "Equities",
+      "price": 6307.96,
+      "change1d": 0.18,
+      "change1m": 3.59,
+      "atr20": 75.56,
+      "factors": {
+        "value": -1.31,
+        "trend": 0.6,
+        "carry": 0.6,
+        "fundamentals": -0.3
+      },
+      "riskOverlay": {
+        "illiquidity": 0.1,
+        "tailRisk": 0.3,
+        "inflationSensitivity": "Gemischt"
+      },
+      "trendMatrix": {
+        "stMA": "+",
+        "ltMA": "+",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 0.0,
+        "zScore3Y": 0.0,
+        "signal": "Neutral"
+      },
+      "thesis": "Positiver Primärtrend; ambitionierte Bewertung."
+    },
+    {
+      "id": "EEM",
+      "name": "MSCI Emerging Markets",
+      "ticker": "EEM",
+      "assetClass": "Equities",
+      "price": 56.73,
+      "change1d": -0.07,
+      "change1m": -0.99,
+      "atr20": 1.21,
+      "factors": {
+        "value": -0.63,
+        "trend": -2.0,
+        "carry": 0.4,
+        "fundamentals": -0.3
+      },
+      "riskOverlay": {
+        "illiquidity": 0.25,
+        "tailRisk": 0.45,
+        "inflationSensitivity": "Positiv (Exporteure)"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 0.0,
+        "zScore3Y": 0.0,
+        "signal": "Neutral"
+      },
+      "thesis": "Negativer Trenddruck; ambitionierte Bewertung."
+    },
+    {
+      "id": "UST10Y",
+      "name": "US 10Y Treasury Note (ETF Proxy)",
+      "ticker": "IEF",
+      "assetClass": "Fixed Income",
+      "price": 90.51,
+      "change1d": -0.23,
+      "change1m": -0.56,
+      "atr20": 0.39,
+      "factors": {
+        "value": -0.44,
+        "trend": 0.17,
+        "carry": 0.3,
+        "fundamentals": -0.88
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.2,
+        "inflationSensitivity": "Stark Negativ"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": -10.4,
+        "zScore3Y": 0.84,
+        "signal": "Neutral"
+      },
+      "thesis": "Seitwärts-/Übergangsphase."
+    },
+    {
+      "id": "BUND10Y",
+      "name": "Euro Gov Bond 7-10Y (Bund Proxy)",
+      "ticker": "IBGM.L",
+      "assetClass": "Fixed Income",
+      "price": 148.49,
+      "change1d": -0.38,
+      "change1m": -0.15,
+      "atr20": 0.49,
+      "factors": {
+        "value": 0.66,
+        "trend": -0.12,
+        "carry": 0.0,
+        "fundamentals": -0.88
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.15,
+        "inflationSensitivity": "Stark Negativ"
+      },
+      "trendMatrix": {
+        "stMA": "+",
+        "ltMA": "-",
+        "state": "New Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 0.0,
+        "zScore3Y": 0.0,
+        "signal": "Neutral"
+      },
+      "thesis": "Seitwärts-/Übergangsphase; attraktive 3J-Bewertung."
+    },
+    {
+      "id": "WTI",
+      "name": "WTI Crude Oil",
+      "ticker": "CL=F",
+      "assetClass": "Commodities",
+      "price": 77.0,
+      "change1d": -2.45,
+      "change1m": -6.55,
+      "atr20": 3.19,
+      "factors": {
+        "value": -0.13,
+        "trend": -2.0,
+        "carry": 0.2,
+        "fundamentals": 0.42
+      },
+      "riskOverlay": {
+        "illiquidity": 0.1,
+        "tailRisk": 0.5,
+        "inflationSensitivity": "Inflationstreiber"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 15.4,
+        "zScore3Y": -1.0,
+        "signal": "Neutral"
+      },
+      "thesis": "Negativer Trenddruck."
+    },
+    {
+      "id": "COPPER",
+      "name": "Copper (Dr. Copper)",
+      "ticker": "HG=F",
+      "assetClass": "Commodities",
+      "price": 5.5045,
+      "change1d": 2.35,
+      "change1m": 0.78,
+      "atr20": 0.1041,
+      "factors": {
+        "value": -0.45,
+        "trend": -2.0,
+        "carry": -0.1,
+        "fundamentals": 0.42
+      },
+      "riskOverlay": {
+        "illiquidity": 0.15,
+        "tailRisk": 0.35,
+        "inflationSensitivity": "Positiv (Wachstum)"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 4.2,
+        "zScore3Y": -0.95,
+        "signal": "Neutral"
+      },
+      "thesis": "Negativer Trenddruck."
+    },
+    {
+      "id": "GOLD",
+      "name": "Gold Spot Futures",
+      "ticker": "GC=F",
+      "assetClass": "Commodities",
+      "price": 3555.5,
+      "change1d": -0.24,
+      "change1m": -3.01,
+      "atr20": 94.13,
+      "factors": {
+        "value": -0.13,
+        "trend": -2.0,
+        "carry": -0.3,
+        "fundamentals": 1.17
+      },
+      "riskOverlay": {
+        "illiquidity": 0.05,
+        "tailRisk": 0.25,
+        "inflationSensitivity": "Anti-Fiat / Real Rates"
+      },
+      "trendMatrix": {
+        "stMA": "-",
+        "ltMA": "-",
+        "state": "Trend"
+      },
+      "cftc": {
+        "netSpecPctOI": 31.8,
+        "zScore3Y": 0.3,
+        "signal": "Neutral"
+      },
+      "thesis": "Negativer Trenddruck."
+    }
+  ],
+  "indicators": [
+    {
+      "category": "Fixed Income",
+      "name": "US 2s/10s Yield Curve",
+      "value": "+22 bps",
+      "change": "-3 bps (1M)",
+      "signal": "Neutral",
+      "interpretation": "Steilheit der US-Zinskurve als Frühindikator für Geldpolitik und Rezessionsrisiko.",
+      "why": "2-Jahres-Zinsen spiegeln die erwartete Fed-Politik wider, 10-Jahres-Zinsen Wachstum und Inflation. Inversion signalisiert restriktive Geldpolitik; rasches Re-Steepening oft bevorstehende Zinssenkungen.",
+      "impact": "Bei Inversion oder schnellem Bull-Steepening steigt das Rezessionsrisiko: Zyklische Aktien reduzieren, Qualitätsanleihen (Duration) und defensive Sektoren bevorzugen.",
+      "modernSource": "FRED (T10Y2Y)"
+    },
+    {
+      "category": "Fixed Income",
+      "name": "US 10Y Real Rate (TIPS)",
+      "value": "2.87%",
+      "change": "+14 bps (1M)",
+      "signal": "Bearish",
+      "interpretation": "Inflationsbereinigte 10-Jahres-Rendite als globaler Diskontierungssatz.",
+      "why": "Realzinsen (Nominalzins minus Breakeven-Inflation) sind die realen Kapitalkosten für Unternehmen und die Opportunitätskosten für zinslose Assets wie Gold.",
+      "impact": "Realzinsen > 1.5% wirken bremsend auf hoch bewertete Growth-Aktien und stützen den USD. Fallende Realzinsen wirken als starker Rückenwind für Risiko-Assets und Edelmetalle.",
+      "modernSource": "FRED (DFII10)"
+    },
+    {
+      "category": "Fixed Income",
+      "name": "US High Yield OAS (CDX HY Proxy)",
+      "value": "352 bps",
+      "change": "-25 bps (1M)",
+      "signal": "Bullish",
+      "interpretation": "Kreditrisikoaufschlag im US-Hochzinsmarkt (Stresstest für Unternehmensbonität).",
+      "why": "Kreditinvestoren reagieren extrem sensibel auf steigende Ausfallwahrscheinlichkeiten. HY-Spreads weiten sich in Abschwüngen oft früher aus als Aktien fallen.",
+      "impact": "Unter 400 bps bleibt das Kreditumfeld konstruktiv. Ein Anstieg über 450–500 bps ist ein klares Risk-Off-Warnsignal: Aktien-Beta und EM-Carry drastisch reduzieren.",
+      "modernSource": "FRED (BAMLH0A0HYM2)"
+    },
+    {
+      "category": "Fixed Income",
+      "name": "SOFR - EFFR Funding Stress",
+      "value": "+8.0 bps",
+      "change": "Tagesaktuell",
+      "signal": "Bullish",
+      "interpretation": "Moderner Nachfolger des LIBOR-OIS Spreads zur Messung von Banken-Liquiditätsstress.",
+      "why": "Zeigt an, ob der kurzfristige USD-Repo-Markt (SOFR) reibungslos funktioniert oder ob Banken bei der Dollar-Refinanzierung unter Druck stehen.",
+      "impact": "Werte nahe 0–10 bps bedeuten entspannte Marktliquidität. Ein plötzlicher Spike (> 20 bps) warnt vor akuter Dollar-Knappheit, Zwangsliquidationen und starkem USD.",
+      "modernSource": "FRED (SOFR / EFFR)"
+    },
+    {
+      "category": "Equities",
+      "name": "CBOE VIX Spot & Kurve",
+      "value": "15.7 (Contango)",
+      "change": "-1.6 (1W)",
+      "signal": "Bullish",
+      "interpretation": "Implizite 30-Tage-Volatilität des S&P 500 inkl. Terminkurven-Struktur (VIX vs. VIX3M).",
+      "why": "Der VIX steigt stark an (Korrelation ca. -0.80 zum SPX), wenn Institutionelle aggressiv Put-Absicherungen kaufen. Backwardation (Spot > 3M) zeigt akute Panik.",
+      "impact": "Ruhiger VIX (< 18) im Contango begünstigt Trend- und Carry-Strategien. Bei VIX > 25 oder Backwardation Positionsgrößen (2N) verkleinern und Risiko abbauen.",
+      "modernSource": "Yahoo Finance (^VIX / ^VIX3M)"
+    },
+    {
+      "category": "Equities",
+      "name": "US Market Cap / GDP (Buffett Ind.)",
+      "value": "195%",
+      "change": "FRED Strukturwert",
+      "signal": "Bearish",
+      "interpretation": "Gesamtbörsenwert relativ zur US-Wirtschaftsleistung (Kap. 8, Fig. 8.11).",
+      "why": "Misst, wie stark Aktienkurse der realen Wirtschaftsleistung vorausgeeilt sind. Werte deutlich über 100% zeigen historisch ambitionierte Langfrist-Bewertungen.",
+      "impact": "Kein kurzfristiges Verkaufssignal, aber ein klarer Risikohinweis: Bei Makro-Enttäuschungen ist das Rückschlagpotenzial asymmetrisch hoch -> strikte Stop-Losses Pflicht.",
+      "modernSource": "FRED (DDDM01USA156NWDB)"
+    },
+    {
+      "category": "Macro & CB",
+      "name": "US Industrial Production YoY",
+      "value": "+1.84%",
+      "change": "3M Ann.: +0.2%",
+      "signal": "Bullish",
+      "interpretation": "Offizieller zyklischer Aktivitätsindikator für Industrie, Bergbau & Versorger (Kap. 12).",
+      "why": "Die Industrieproduktion reagiert deutlich sensibler auf Konjunkturzyklen als der Dienstleistungssektor und liefert ein unverfälschtes Bild der realen Wirtschaftsdynamik.",
+      "impact": "Negative Wachstumsraten belasten Industriemetalle (Kupfer), zyklische Aktien und Rohstoffwährungen (AUD/CAD) und stützen Staatsanleihen.",
+      "modernSource": "FRED (INDPRO)"
+    },
+    {
+      "category": "Macro & CB",
+      "name": "US Core PCE Inflation YoY",
+      "value": "3.41%",
+      "change": "+0.09% (MoM)",
+      "signal": "Bearish",
+      "interpretation": "Offizielles Inflationszielmaß der US-Notenbank Fed (Ziel: 2.0%, Kap. 12).",
+      "why": "Schließt volatile Energie- und Lebensmittelpreise aus, um den zugrunde liegenden Preisdruck zu messen. Bestimmt maßgeblich den Leitzinspfad der Fed.",
+      "impact": "Bleibt Core PCE über 2.5%, begrenzt das Zinssenkungen (stützt USD, belastet Bonds). Ein Rückgang Richtung 2.0% öffnet Raum für Lockerungen (bullish für Bonds & Gold).",
+      "modernSource": "FRED (PCEPILFE)"
+    },
+    {
+      "category": "Commodities",
+      "name": "WTI Crude Momentum (1M)",
+      "value": "$77.00",
+      "change": "-6.6% (1M)",
+      "signal": "Bearish",
+      "interpretation": "Leitbenchmark für globale Energienachfrage und Inflationsdruck (Kap. 10).",
+      "why": "Ölpreise reflektieren das Gleichgewicht zwischen globalem Wachstum, OPEC-Angebotssteuerung und geopolitischen Risiken an Engpässen (Straße von Hormus).",
+      "impact": "Stark steigende Ölpreise wirken wie eine Steuer auf Konsumenten und schüren Inflation (bearish für Bonds); sie stützen jedoch Energie-Aktien (XLE) und den CAD.",
+      "modernSource": "Yahoo Finance (CL=F)"
+    },
+    {
+      "category": "Commodities",
+      "name": "Dry Bulk Shipping (BDRY Proxy)",
+      "value": "$15.40",
+      "change": "+19.9% (1M)",
+      "signal": "Bullish",
+      "interpretation": "Liquider ETF-Proxy für den Baltic Dry Index (Kap. 8, Fig. 8.15).",
+      "why": "Da das globale Schiffsangebot kurzfristig unelastisch ist, spiegeln Frachtraten für Rohstoffe (Eisenerz, Kohle, Getreide) direkt die reale globale Industrienachfrage wider.",
+      "impact": "Steigende Frachtraten bestätigen einen intakten Welthandel und stützen Emerging Markets sowie Rohstoffexporteure (AUD, BRL). Ein Einbruch warnt früh vor Abkühlung.",
+      "modernSource": "Yahoo Finance (BDRY)"
+    },
+    {
+      "category": "FX",
+      "name": "AUD/USD 30T Realisierte Vol",
+      "value": "7.9%",
+      "change": "+0.4% (1M)",
+      "signal": "Neutral",
+      "interpretation": "Volatilitäts-Barometer für globale Risiko- und Rohstoffwährungen (Kap. 8, Fig. 8.18).",
+      "why": "Australien hängt stark an Rohstoffexporten nach Asien. Die AUD-Volatilität korreliert eng mit dem VIX und reagiert oft sehr früh auf Stress in Asien oder den Rohstoffmärkten.",
+      "impact": "Niedrige AUD-Volatilität bestätigt ein stabiles Risk-On-Umfeld. Ein sprunghafter Anstieg warnt vor einem breiten Abbau von FX-Carry-Trades und Aktien-Exposure.",
+      "modernSource": "Yahoo Finance (AUDUSD=X)"
+    },
+    {
+      "category": "FX",
+      "name": "USD/JPY Carry-to-Risk Ratio",
+      "value": "0.91x",
+      "change": "Vol: 3.6%",
+      "signal": "Bullish",
+      "interpretation": "Zinsdifferenz geteilt durch 30-Tage-Volatilität (Kap. 7, Tab. 7.6).",
+      "why": "Ein hoher Zinsvorteil (Carry) lohnt sich nur, wenn die Wechselkursschwankungen (Volatilität) den Zinsertrag nicht an wenigen Tagen wieder vernichten.",
+      "impact": "Sinkt die Ratio durch steigende JPY-Volatilität oder schrumpfende Zinsdifferenzen, steigt das Risiko eines abrupten Carry-Unwinds (historisch oft Risk-Off-Katalysator).",
+      "modernSource": "FRED (EFFR) / Yahoo (JPY=X)"
+    }
+  ],
+  "crossAsset": {
+    "correlations": [
+      {
+        "pair": "Copper vs. CLP/USD",
+        "expected": "+0.85",
+        "current90d": -0.06,
+        "status": "Divergence",
+        "note": "Chile als weltgrößter Kupferexporteur spiegelt den Industriemetall-Trend.",
+        "why": "Chile produziert rund 27% des weltweiten Kupfers. Steigende Kupferpreise verbessern Chiles Handelsbilanz und ziehen Kapitalzuflüsse in den Peso an (Kap. 4, Fig. 4.4).",
+        "impact": "Bestätigte Korrelation validiert den Industriemetall-Trend. Achtung im Portfolio: Long Copper und Long CLP/AUD sind faktisch derselbe Risk-On-Trade – Klumpenrisiko vermeiden!"
+      },
+      {
+        "pair": "WTI Crude vs. CAD/USD",
+        "expected": "+0.78",
+        "current90d": 0.11,
+        "status": "Divergence",
+        "note": "Kanadische Energieexporte koppeln den CAD an den Ölpreis.",
+        "why": "Energie macht rund 60% der kanadischen Exporte aus (v. a. in die USA). Steigender Ölpreis verbessert Kanadas Terms of Trade und stärkt den CAD (Kap. 4, Fig. 4.2).",
+        "impact": "Ölschwäche wirkt als Gegenwind für den CAD. Sinkt die Korrelation vorübergehend, dominiert kurzfristig die Zinsdifferenz (BoC vs. Fed) als Kurstreiber."
+      },
+      {
+        "pair": "AUD/USD vs. S&P 500",
+        "expected": "+0.75",
+        "current90d": -0.07,
+        "status": "Divergence",
+        "note": "Synchroner Risk-On/Risk-Off-Indikator zwischen FX und Aktien.",
+        "why": "Sowohl US-Aktien als auch der Rohstoff-Exporteur Australien hängen am globalen Wachstumszyklus. In Stressphasen verkaufen Investoren beide Assets simultan.",
+        "impact": "Hohe Korrelation zeigt starkes Risk-On/Off-Regime: Ein Long in SPX plus Long AUD verdoppelt faktisch das Aktienrisiko im Portfolio."
+      },
+      {
+        "pair": "S&P 500 vs. Copper",
+        "expected": "+0.65",
+        "current90d": 0.55,
+        "status": "Confirmed",
+        "note": "Vergleich von Aktienmarkt-Gewinnerwartungen und physischer Realwirtschaft.",
+        "why": "„Dr. Copper“ misst physische Bautätigkeit und Industrieproduktion, während der S&P 500 künftige Gewinne diskontiert. Breites Wachstum treibt normalerweise beide (Kap. 4).",
+        "impact": "Bei geringer Korrelation tragen oft wenige Tech-Schwergewichte den Index statt breiter Konjunktur. Achtung: In Crashes springt die Korrelation schlagartig Richtung +0.90."
+      },
+      {
+        "pair": "Gold vs. US 10Y Real Yield",
+        "expected": "-0.75",
+        "current90d": -0.02,
+        "status": "Divergence",
+        "note": "Prüft das Gibson-Paradoxon (Kap. 10): Gold vs. reale Zinsen.",
+        "why": "Theoretisch sollte Gold bei steigenden Realzinsen fallen, da zinstragende Staatsanleihen attraktiver werden als zinsloses Gold (Opportunitätskosten).",
+        "impact": "Eine Divergenz (Korrelation nahe 0 oder positiv) signalisiert einen Regime-Bruch: Zentralbankkäufe & Fiat-/Schuldenrisiken überlagern Realzinsen – keine blinden Gold-Shorts!"
+      },
+      {
+        "pair": "USD/JPY vs. US 10Y Yield",
+        "expected": "+0.80",
+        "current90d": -0.05,
+        "status": "Divergence",
+        "note": "Zinsdifferenz als Haupttreiber japanischer Kapitalströme.",
+        "why": "Steigende US-Renditen machen US-Staatsanleihen für japanische Investoren attraktiver, was Kapital aus dem Yen in den Dollar lenkt und USD/JPY nach oben treibt.",
+        "impact": "Fallen US-Zinsen oder strafft die BoJ die Geldpolitik, droht ein abrupter Carry-Unwind mit schneller Yen-Aufwertung (häufiger Risk-Off-Auslöser)."
+      }
+    ]
+  },
+  "queries": [
+    {
+      "id": "q1",
+      "event": "VIX Tages-Spike > +15% (Volatilitäts-Schock)",
+      "sampleSize": 21,
+      "description": "Historische Forward-Renditen nach plötzlichen Risk-Off-Volatilitätssprüngen (letzte 3 Jahre).",
+      "results": [
+        {
+          "asset": "S&P 500",
+          "d1": 0.6,
+          "d5": 0.6,
+          "w2": 0.8,
+          "m1": 0.7,
+          "winRateUp": 60,
+          "stdDev": 3.8
+        },
+        {
+          "asset": "US 10Y Treasury (IEF)",
+          "d1": 0.0,
+          "d5": 0.2,
+          "w2": 0.1,
+          "m1": 0.5,
+          "winRateUp": 70,
+          "stdDev": 1.4
+        },
+        {
+          "asset": "Gold (GC=F)",
+          "d1": 0.3,
+          "d5": 0.4,
+          "w2": -0.1,
+          "m1": 1.3,
+          "winRateUp": 70,
+          "stdDev": 5.2
+        },
+        {
+          "asset": "Copper (HG=F)",
+          "d1": 0.5,
+          "d5": 0.0,
+          "w2": 0.9,
+          "m1": 1.5,
+          "winRateUp": 55,
+          "stdDev": 7.9
+        },
+        {
+          "asset": "USD/JPY",
+          "d1": -0.3,
+          "d5": -0.3,
+          "w2": -0.5,
+          "m1": -0.2,
+          "winRateUp": 70,
+          "stdDev": 3.0
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "event": "US Dollar (DXY) Tagesrückgang > -0.8%",
+      "sampleSize": 13,
+      "description": "Reaktion globaler Assets auf signifikante USD-Abwärtsimpulse (letzte 3 Jahre).",
+      "results": [
+        {
+          "asset": "S&P 500",
+          "d1": -0.2,
+          "d5": 0.5,
+          "w2": 1.5,
+          "m1": 3.3,
+          "winRateUp": 69,
+          "stdDev": 4.5
+        },
+        {
+          "asset": "US 10Y Treasury (IEF)",
+          "d1": -0.1,
+          "d5": -0.2,
+          "w2": -0.1,
+          "m1": 0.1,
+          "winRateUp": 62,
+          "stdDev": 1.3
+        },
+        {
+          "asset": "Gold (GC=F)",
+          "d1": 0.1,
+          "d5": 0.2,
+          "w2": 1.8,
+          "m1": 2.9,
+          "winRateUp": 62,
+          "stdDev": 4.7
+        },
+        {
+          "asset": "Copper (HG=F)",
+          "d1": -0.5,
+          "d5": 0.5,
+          "w2": 2.4,
+          "m1": 3.4,
+          "winRateUp": 69,
+          "stdDev": 4.7
+        },
+        {
+          "asset": "USD/JPY",
+          "d1": -1.1,
+          "d5": -0.9,
+          "w2": -0.6,
+          "m1": -0.6,
+          "winRateUp": 33,
+          "stdDev": 1.7
+        }
+      ]
+    }
+  ],
+  "analog": {
+    "assetName": "US Dollar Index (DXY)",
+    "currentLabel": "Aktuell (Indexiert = 100)",
+    "historicalLabel": "Analog (2021-09-09 bis 2022-05-25)",
+    "correlation": 0.94,
+    "macroContext": "Höchste 180-Tage-Korrelation der letzten 10 Jahre: r = 94% (Periode endend am 2022-05-25). Der historische Pfad deutet über die nächsten 45 Handelstage auf weiteren Anstieg (+3.3%) hin.",
+    "series": [
+      {
+        "day": "T-59",
+        "current": 100.0,
+        "analog": 100.0
+      },
+      {
+        "day": "T-54",
+        "current": 100.34,
+        "analog": 100.6
+      },
+      {
+        "day": "T-49",
+        "current": 99.9,
+        "analog": 101.02
+      },
+      {
+        "day": "T-44",
+        "current": 100.48,
+        "analog": 101.26
+      },
+      {
+        "day": "T-39",
+        "current": 100.04,
+        "analog": 100.41
+      },
+      {
+        "day": "T-34",
+        "current": 100.39,
+        "analog": 102.27
+      },
+      {
+        "day": "T-29",
+        "current": 101.63,
+        "analog": 102.56
+      },
+      {
+        "day": "T-24",
+        "current": 101.94,
+        "analog": 103.28
+      },
+      {
+        "day": "T-19",
+        "current": 102.96,
+        "analog": 106.4
+      },
+      {
+        "day": "T-14",
+        "current": 102.77,
+        "analog": 106.53
+      },
+      {
+        "day": "T-9",
+        "current": 104.7,
+        "analog": 107.66
+      },
+      {
+        "day": "T-4",
+        "current": 104.46,
+        "analog": 105.47
+      },
+      {
+        "day": "Heute",
+        "current": 104.97,
+        "analog": 104.8
+      },
+      {
+        "day": "T+10 (Proj)",
+        "current": null,
+        "analog": 105.99
+      },
+      {
+        "day": "T+20 (Proj)",
+        "current": null,
+        "analog": 106.98
+      },
+      {
+        "day": "T+30 (Proj)",
+        "current": null,
+        "analog": 110.91
+      },
+      {
+        "day": "T+44 (Proj)",
+        "current": null,
+        "analog": 108.74
+      }
+    ]
+  },
+  "stressTests": [
+    {
+      "event": "Lehman Bankruptcy (Sep 2008)",
+      "date": "2008-09-15",
+      "spx": -8.8,
+      "ust10y": 2.9,
+      "dxy": 1.8,
+      "gold": 4.2,
+      "wti": -10.5
+    },
+    {
+      "event": "Black Monday (Okt 1987)",
+      "date": "1987-10-19",
+      "spx": -20.5,
+      "ust10y": 4.5,
+      "dxy": -1.4,
+      "gold": 2.1,
+      "wti": -4.2
+    },
+    {
+      "event": "Flash Crash (Mai 2010)",
+      "date": "2010-05-06",
+      "spx": -3.2,
+      "ust10y": 1.4,
+      "dxy": 1.2,
+      "gold": 1.8,
+      "wti": -4.8
+    },
+    {
+      "event": "Japan Earthquake (Mär 2011)",
+      "date": "2011-03-11",
+      "spx": -2.1,
+      "ust10y": 1.1,
+      "dxy": -0.9,
+      "gold": 0.9,
+      "wti": -3.1
+    },
+    {
+      "event": "COVID-19 Liquidity Shock (Mär 2020)",
+      "date": "2020-03-16",
+      "spx": -12.0,
+      "ust10y": 2.4,
+      "dxy": 2.1,
+      "gold": -3.2,
+      "wti": -11.4
+    },
+    {
+      "event": "2022 Inflation & Rate Shock",
+      "date": "2022-06-13",
+      "spx": -3.9,
+      "ust10y": -2.1,
+      "dxy": 1.1,
+      "gold": -1.9,
+      "wti": -2.5
+    }
+  ]
+}
