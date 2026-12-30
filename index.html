@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Macro Trading Terminal — Gliner Quant Framework</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #020617; color: #f1f5f9; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 max-w-md hidden"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 font-bold text-white text-sm">
+          GM
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            GLOBAL MACRO TERMINAL
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
+              Gliner Quant Framework
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400 flex items-center gap-2">
+            <span id="meta-updated">Stand: —</span>
+            <span>•</span>
+            <span id="meta-source" class="text-amber-400 font-medium">Lade Daten...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-quick-sync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          ↻ Sync
+        </button>
+        <button id="btn-open-modal" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition">
+          GitHub Data Sync
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar">
+      <nav id="nav-tabs" class="flex space-x-1 pb-2"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6"></main>
+
+  <!-- GitHub Sync Modal -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">GitHub Live-Daten & Datenquelle</h3>
+        <button id="btn-close-modal" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-sm">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed">
+          <strong>Automatischer GitHub-Pages-Modus:</strong> Wenn diese <code class="text-emerald-300">index.html</code> im selben Repo liegt wie deine <code class="text-emerald-300">data/market_data.json</code>, lädt die Website deine Live-Daten automatisch ohne URL-Eingabe!
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1.5">
+            Optional: Externe GitHub Raw-URL manuell angeben
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="input-github-url" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/data/market_data.json"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:border-sky-500 focus:outline-none" />
+            <button id="btn-load-url" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">
+              Live laden
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <div class="flex gap-3">
+            <button id="btn-load-local" class="text-xs text-sky-400 hover:text-sky-300 underline">
+              ./data/market_data.json neu laden
+            </button>
+            <button id="btn-reset-demo" class="text-xs text-slate-400 hover:text-white underline">
+              Demo-Daten laden
+            </button>
+          </div>
+          <button id="btn-close-modal-2" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white">
+            Schließen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DEMO DATA (FALLBACK)
+    // =========================================================================
+    const DEFAULT_MARKET_DATA = {
+      meta: {
+        lastUpdated: '2026-12-30T08:00:00Z',
+        source: 'Demo Dataset (Fallback)',
+        version: '1.1.0'
+      },
+      regime: {
+        cyclePhase: 'Slowing Growth',
+        riskMode: 'Neutral',
+        riskScore: 18,
+        growthMomentum: -0.35,
+        inflationTrend: 0.42,
+        liquidityScore: 0.15,
+        summary: 'Spätzyklische Verlangsamung: US-Industriedynamik kühlt ab, während die Zinskurve steiler wird. Realzinsen bleiben restriktiv; selektive Rotation in Defensive & Quality sowie striktes 2N-Risikomanagement bevorzugt.',
+        centralBanks: [
+          { bank: 'Federal Reserve (Fed)', currency: 'USD', policyRate: 3.75, taylorImplied: 3.50, stance: 'Neutral-Dovish', balanceSheetYoY: -4.2 },
+          { bank: 'European Central Bank (ECB)', currency: 'EUR', policyRate: 2.25, taylorImplied: 2.00, stance: 'Dovish', balanceSheetYoY: -6.8 },
+          { bank: 'Bank of Japan (BoJ)', currency: 'JPY', policyRate: 0.75, taylorImplied: 1.25, stance: 'Hawkish', balanceSheetYoY: -1.5 },
+          { bank: 'Bank of England (BoE)', currency: 'GBP', policyRate: 3.50, taylorImplied: 3.40, stance: 'Neutral', balanceSheetYoY: -5.1 },
+          { bank: 'Swiss National Bank (SNB)', currency: 'CHF', policyRate: 0.50, taylorImplied: 0.50, stance: 'Dovish', balanceSheetYoY: 1.2 }
+        ]
+      },
+      assets: [
+        { id: 'DXY', name: 'US Dollar Index', ticker: 'DX-Y.NYB', assetClass: 'FX', price: 103.40, change1d: 0.22, change1m: 1.15, atr20: 0.62, factors: { value: -0.6, trend: 0.8, carry: 1.2, fundamentals: 0.7 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.15 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 18.4, zScore3Y: 0.85, signal: 'Neutral' }, thesis: 'Positiver Zins-Carry vs. EUR/CHF stützt DXY, aber PPP-Überbewertung bremst Upside.' },
+        { id: 'EURUSD', name: 'Euro / US Dollar', ticker: 'EURUSD=X', assetClass: 'FX', price: 1.0745, change1d: -0.18, change1m: -1.40, atr20: 0.0068, factors: { value: 0.9, trend: -0.9, carry: -1.1, fundamentals: -0.6 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.20 }, trendMatrix: { stMA: '-', ltMA: '-', state: 'Trend' }, cftc: { netSpecPctOI: -11.2, zScore3Y: -0.75, signal: 'Neutral' }, thesis: 'Schwache Eurozonen-PMIs & negative Zinsdifferenz belasten trotz günstiger Bewertung.' },
+        { id: 'USDJPY', name: 'US Dollar / Japanese Yen', ticker: 'JPY=X', assetClass: 'FX', price: 148.20, change1d: -0.45, change1m: -2.10, atr20: 1.35, factors: { value: -1.6, trend: -0.4, carry: 1.5, fundamentals: -0.8 }, riskOverlay: { illiquidity: 0.10, tailRisk: 0.55 }, trendMatrix: { stMA: '-', ltMA: '+', state: 'Trend Reversal' }, cftc: { netSpecPctOI: -28.5, zScore3Y: -1.85, signal: 'Extreme Short' }, thesis: 'Trend-Reversal-Warnsignal! Hohes Carry-Unwind-Tail-Risk bei Risk-Off.' },
+        { id: 'AUDUSD', name: 'Australian Dollar / USD', ticker: 'AUDUSD=X', assetClass: 'FX', price: 0.6580, change1d: 0.31, change1m: 0.45, atr20: 0.0055, factors: { value: 0.5, trend: 0.2, carry: 0.3, fundamentals: 0.4 }, riskOverlay: { illiquidity: 0.15, tailRisk: 0.40 }, trendMatrix: { stMA: '+', ltMA: '-', state: 'New Trend' }, cftc: { netSpecPctOI: -6.4, zScore3Y: -0.40, signal: 'Neutral' }, thesis: 'High-Beta Risk-On Proxy; stark abhängig von chinesischer Rohstoff-Nachfrage.' },
+        { id: 'SPX', name: 'S&P 500 Index', ticker: '^GSPC', assetClass: 'Equities', price: 6180.50, change1d: 0.34, change1m: 1.85, atr20: 54.20, factors: { value: -1.3, trend: 1.4, carry: -0.2, fundamentals: 0.6 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.35 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 14.2, zScore3Y: 1.10, signal: 'Neutral' }, thesis: 'Starker Primärtrend, aber hohe Bewertung erfordert striktes 2N-Risikomanagement.' },
+        { id: 'SX5E', name: 'Euro Stoxx 50', ticker: '^STOXX50E', assetClass: 'Equities', price: 5120.00, change1d: -0.12, change1m: -0.65, atr20: 58.00, factors: { value: 0.8, trend: 0.1, carry: 0.9, fundamentals: -0.5 }, riskOverlay: { illiquidity: 0.10, tailRisk: 0.30 }, trendMatrix: { stMA: '-', ltMA: '+', state: 'Trend Reversal' }, cftc: { netSpecPctOI: 4.1, zScore3Y: 0.20, signal: 'Neutral' }, thesis: 'Attraktive Dividendenrendite und günstigeres P/B, aber zyklischer Gegenwind.' },
+        { id: 'EEM', name: 'MSCI Emerging Markets', ticker: 'EEM', assetClass: 'Equities', price: 44.85, change1d: 0.55, change1m: 2.30, atr20: 0.68, factors: { value: 1.2, trend: 0.6, carry: 0.7, fundamentals: 0.3 }, riskOverlay: { illiquidity: 0.25, tailRisk: 0.45 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 8.5, zScore3Y: 0.45, signal: 'Neutral' }, thesis: 'Günstige Bewertung; profitiert überproportional bei USD-Schwäche.' },
+        { id: 'UST10Y', name: 'US 10Y Treasury Note (ETF)', ticker: 'IEF', assetClass: 'Fixed Income', price: 96.40, change1d: 0.15, change1m: 1.10, atr20: 0.72, factors: { value: 0.9, trend: 0.5, carry: 0.4, fundamentals: 1.1 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.20 }, trendMatrix: { stMA: '+', ltMA: '-', state: 'New Trend' }, cftc: { netSpecPctOI: -22.8, zScore3Y: -1.70, signal: 'Extreme Short' }, thesis: 'Hohe Realzinsen bieten Puffer im Slowing-Growth-Regime; CFTC-Shorts als Contrarian-Treiber.' },
+        { id: 'BUND10Y', name: 'Euro Gov Bond 7-10Y', ticker: 'IBGM.L', assetClass: 'Fixed Income', price: 133.80, change1d: 0.20, change1m: 0.90, atr20: 0.85, factors: { value: 0.4, trend: 0.7, carry: -0.1, fundamentals: 1.2 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.15 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 3.2, zScore3Y: 0.15, signal: 'Neutral' }, thesis: 'Dovische EZB und schwache Industrieproduktion stützen Kern-Staatsanleihen.' },
+        { id: 'WTI', name: 'WTI Crude Oil', ticker: 'CL=F', assetClass: 'Commodities', price: 72.40, change1d: -0.85, change1m: -3.20, atr20: 1.95, factors: { value: 0.4, trend: -0.8, carry: 0.6, fundamentals: -0.3 }, riskOverlay: { illiquidity: 0.10, tailRisk: 0.50 }, trendMatrix: { stMA: '-', ltMA: '-', state: 'Trend' }, cftc: { netSpecPctOI: 9.5, zScore3Y: -0.60, signal: 'Neutral' }, thesis: 'Leichte Backwardation liefert Carry, aber Nachfragesorgen deckeln Spot-Preise.' },
+        { id: 'COPPER', name: 'Copper (Dr. Copper)', ticker: 'HG=F', assetClass: 'Commodities', price: 4.38, change1d: 0.65, change1m: 2.90, atr20: 0.09, factors: { value: 0.2, trend: 0.9, carry: -0.3, fundamentals: 0.8 }, riskOverlay: { illiquidity: 0.15, tailRisk: 0.35 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 16.4, zScore3Y: 0.95, signal: 'Neutral' }, thesis: 'Knappe Lagerbestände treffen auf strukturelle Elektrifizierungs-Nachfrage.' },
+        { id: 'GOLD', name: 'Gold Spot Futures', ticker: 'GC=F', assetClass: 'Commodities', price: 2745.00, change1d: 0.42, change1m: 3.40, atr20: 32.50, factors: { value: -0.5, trend: 1.7, carry: -0.4, fundamentals: 1.3 }, riskOverlay: { illiquidity: 0.05, tailRisk: 0.25 }, trendMatrix: { stMA: '+', ltMA: '+', state: 'Trend' }, cftc: { netSpecPctOI: 34.8, zScore3Y: 2.15, signal: 'Extreme Long' }, thesis: 'Zentralbankkäufe treiben Trend; CFTC-Extreme Long mahnt vor Pullbacks.' }
+      ],
+      indicators: [
+        { category: 'Fixed Income', name: 'US 2s/10s Yield Curve', value: '+24 bps', change: '+9 bps (1M)', signal: 'Warning', why: '2-Jahres-Zinsen preisen bevorstehende Fed-Zinssenkungen ein, während 10-Jahres-Zinsen wegen Inflation/Schulden höher bleiben.', impact: 'Historisch oft der Auftakt zu einer Rezession: Risiko für Zykliker steigt; Qualitätsanleihen profitieren.', modernSource: 'FRED (T10Y2Y)' },
+        { category: 'Fixed Income', name: 'US 10Y Real Rate (TIPS)', value: '1.85%', change: '-12 bps (1M)', signal: 'Bearish', why: 'Realzinsen sind der echte Diskontierungsfaktor für Unternehmensgewinne und Opportunitätskosten für Gold.', impact: 'Drückt auf hohe Aktienbewertungen und stärkt tendenziell den USD. Fallende Realzinsen wirken als Rückenwind.', modernSource: 'FRED (DFII10)' },
+        { category: 'Fixed Income', name: 'US High Yield OAS', value: '345 bps', change: '+28 bps (1M)', signal: 'Neutral', why: 'Misst den Risikoaufschlag für Hochzinsanleihen. Kreditmärkte preisen Stress oft früher ein als Aktien.', impact: 'Unter 400 bps stabil. Über 450–500 bps klares Risk-Off-Signal: Aktien-Exposure reduzieren.', modernSource: 'FRED (BAMLH0A0HYM2)' },
+        { category: 'Equities', name: 'CBOE VIX Spot & Kurve', value: '17.4 (Contango)', change: '+2.1 (1W)', signal: 'Neutral', why: 'Misst die implizite 30-Tage-Volatilität des S&P 500 (Korrelation ca. -0.80 zum SPX).', impact: 'Unter 20 ruhiges Trend-Umfeld. Über 25 oder bei Backwardation Positionsgrößen (2N) verkleinern.', modernSource: 'Yahoo Finance (^VIX)' },
+        { category: 'Macro & CB', name: 'US Core PCE Inflation YoY', value: '2.6%', change: '-0.1% (MoM)', signal: 'Neutral', why: 'Offizielles Inflationszielmaß der Fed (Ziel 2.0%). Bestimmt den Leitzinspfad.', impact: 'Über 2.5% begrenzt Zinssenkungen (stützt USD). Rückgang Richtung 2.0% hilft Bonds & Gold.', modernSource: 'FRED (PCEPILFE)' },
+        { category: 'Commodities', name: 'Dry Bulk Shipping (BDRY)', value: '$14.20', change: '+4.8% (1M)', signal: 'Bullish', why: 'Da das Schiffsangebot fix ist, spiegeln Frachtraten unverfälscht die reale globale Rohstoffnachfrage wider.', impact: 'Steigende Raten bestätigen Welthandel und stützen EM & Rohstoffwährungen (AUD, BRL).', modernSource: 'Yahoo Finance (BDRY)' }
+      ],
+      crossAsset: {
+        correlations: [
+          { pair: 'Copper vs. CLP/USD', expected: '+0.85', current90d: 0.81, status: 'Confirmed', why: 'Chile ist der größte Kupferexporteur (~27%). Steigende Kupferpreise lösen direkte Kapitalzuflüsse in den Peso aus.', impact: 'Bestätigt den Industriemetall-Trend. Im Portfolio sind Long Copper & Long CLP/AUD faktisch derselbe Trade – nicht doppelt riskieren!' },
+          { pair: 'WTI Crude vs. CAD/USD', expected: '+0.78', current90d: 0.64, status: 'Confirmed', why: 'Energie macht ca. 60% der kanadischen Exporte aus. Steigender Ölpreis verbessert Kanadas Terms of Trade.', impact: 'Ölschwäche wirkt als Gegenwind für den CAD. Sinkt die Korrelation, dominiert kurzfristig die Zinsdifferenz BoC vs. Fed.' },
+          { pair: 'Gold vs. US 10Y Real Yield', expected: '-0.75', current90d: -0.18, status: 'Divergence', why: 'Nach dem Gibson-Paradoxon sollte Gold bei positiven Realzinsen fallen, da Anleihen Zinsen zahlen.', impact: 'Starke Divergenz zeigt Regime-Bruch: Zentralbankkäufe & Schuldenrisiken überlagern Realzinsen – keine blinden Gold-Shorts!' },
+          { pair: 'AUD/USD vs. S&P 500', expected: '+0.75', current90d: 0.72, status: 'Confirmed', why: 'Beide hängen am globalen Wachstumszyklus. In Stressphasen verkaufen Investoren beide simultan.', impact: 'Long SPX + Long AUD verdoppelt faktisch das Aktienrisiko im Portfolio.' }
+        ]
+      },
+      queries: [
+        {
+          id: 'q1',
+          event: 'VIX Tages-Spike > +15% (Volatilitäts-Schock)',
+          sampleSize: 12,
+          description: 'Historische Forward-Renditen nach plötzlichen Risk-Off-Volatilitätssprüngen (Kap. 3).',
+          results: [
+            { asset: 'S&P 500', d1: -0.4, d5: 0.8, w2: 1.5, m1: 2.1, winRateUp: 67, stdDev: 3.4 },
+            { asset: 'US 10Y Treasury (IEF)', d1: 0.3, d5: 0.6, w2: 0.9, m1: 1.2, winRateUp: 75, stdDev: 1.8 },
+            { asset: 'Gold (GC=F)', d1: 0.4, d5: 1.0, w2: 1.6, m1: 2.3, winRateUp: 72, stdDev: 2.9 },
+            { asset: 'Copper (HG=F)', d1: -0.7, d5: -1.2, w2: -0.8, m1: -0.4, winRateUp: 42, stdDev: 4.1 },
+            { asset: 'USD/JPY', d1: -0.5, d5: -0.8, w2: -1.1, m1: -0.9, winRateUp: 35, stdDev: 2.3 }
+          ]
+        }
+      ],
+      analog: {
+        assetName: 'US Dollar Index (DXY)',
+        currentLabel: 'Aktuell (Indexiert = 100)',
+        historicalLabel: 'Historischer Analog (180T)',
+        correlation: 0.81,
+        macroContext: 'Hohe Struktur-Korrelation (81%) im Spätzyklus. Der historische Pfad deutet auf eine Seitwärts-Top-Bildung mit anschließendem Rücksetzer hin.',
+        series: [
+          { day: 'T-50', current: 100.0, analog: 100.0 },
+          { day: 'T-35', current: 101.2, analog: 101.5 },
+          { day: 'T-20', current: 102.4, analog: 102.6 },
+          { day: 'Heute', current: 103.4, analog: 103.5 },
+          { day: 'T+15 (Proj)', current: null, analog: 103.8 },
+          { day: 'T+30 (Proj)', current: null, analog: 101.9 },
+          { day: 'T+45 (Proj)', current: null, analog: 100.5 }
+        ]
+      },
+      stressTests: [
+        { event: 'Lehman Bankruptcy (Sep 2008)', spx: -8.8, ust10y: 2.9, dxy: 1.8, gold: 4.2, wti: -10.5 },
+        { event: 'Black Monday (Okt 1987)', spx: -20.5, ust10y: 4.5, dxy: -1.4, gold: 2.1, wti: -4.2 },
+        { event: 'Flash Crash (Mai 2010)', spx: -3.2, ust10y: 1.4, dxy: 1.2, gold: 1.8, wti: -4.8 },
+        { event: 'COVID-19 Shock (Mär 2020)', spx: -12.0, ust10y: 2.4, dxy: 2.1, gold: -3.2, wti: -11.4 },
+        { event: '2022 Rate Shock (Jun 2022)', spx: -3.9, ust10y: -2.1, dxy: 1.1, gold: -1.9, wti: -2.5 }
+      ]
+    };
+
+    const SECTOR_ROTATION_MAP = {
+      Contraction: { color: 'text-rose-400', bg: 'bg-rose-500/10 border-rose-500/30', leaders: ['Health Care (XLV)', 'Telecom', 'Consumer Staples (XLP)', 'Utilities (XLU)'], laggards: ['Industrials (XLI)', 'Materials (XLB)', 'Consumer Discr. (XLY)'], macroHint: 'Kapitalerhalt, Long Duration (Staatsanleihen), Defensiv-Sektoren, Short Zykliker.' },
+      Recovery: { color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', leaders: ['Financials (XLF)', 'Materials (XLB)', 'Consumer Discr. (XLY)', 'Technology (XLK)'], laggards: ['Utilities (XLU)', 'Consumer Staples (XLP)'], macroHint: 'Steepening Yield Curve, High-Beta FX (AUD/EM), Long Kupfer & zyklische Aktien.' },
+      Expansion: { color: 'text-sky-400', bg: 'bg-sky-500/10 border-sky-500/30', leaders: ['Industrials (XLI)', 'Energy (XLE)', 'Materials (XLB)', 'Technology (XLK)'], laggards: ['Utilities (XLU)', 'Health Care (XLV)'], macroHint: 'Risk-On Maximum: FX Carry-Trades, Rohstoffe, Emerging Markets, Short Bonds.' },
+      'Slowing Growth': { color: 'text-amber-400', bg: 'bg-amber-500/10 border-amber-500/30', leaders: ['Financials (Select)', 'Telecom', 'Consumer Staples (XLP)', 'Utilities (XLU)'], laggards: ['High-Beta Tech', 'Small Caps (IWM)', 'Industrial Metals'], macroHint: 'Reduzierung von Risk-Utilization, Quality-Faktor, Gold & Duration-Hedges.' }
+    };
+
+    const REGIME_WEIGHT_PRESETS = {
+      Expansion: { weights: { value: 15, trend: 35, carry: 30, fundamentals: 20 }, reason: 'Im stabilen Aufschwung (Risk-On) liefern Trend-Following und positiver Carry historisch die höchsten Sharpe-Ratios.' },
+      'Slowing Growth': { weights: { value: 25, trend: 25, carry: 10, fundamentals: 40 }, reason: 'Im Spätzyklus steigt das Risiko plötzlicher Carry-Unwinds (Carry reduziert); Makro-Fundamentals & Bewertung stehen im Fokus.' },
+      Contraction: { weights: { value: 30, trend: 25, carry: 5, fundamentals: 40 }, reason: 'In Rezessionen crashen Carry-Trades (Carry auf Minimum); Fokus auf Makro-Regime, klare Abwärtstrends und Value-Böden.' },
+      Recovery: { weights: { value: 30, trend: 30, carry: 15, fundamentals: 25 }, reason: 'Frühzyklische Erholung: Günstige Bewertungen (Value) drehen in neue Aufwärtstrends (Gliners „Sweet Spot“ aus Kap. 6).' }
+    };
+
+    // =========================================================================
+    // 2. APP STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'regime',
+      data: DEFAULT_MARKET_DATA,
+      sourceLabel: 'Demo-Modus (Fallback)',
+      isLive: false,
+      autoRegimeWeights: true,
+      weights: { ...REGIME_WEIGHT_PRESETS['Slowing Growth'].weights },
+      applyRiskOverlay: true,
+      assetClassFilter: 'ALL',
+      indicatorFilter: 'ALL',
+      selectedQueryId: 'q1',
+      // 2N Sizing State (USD)
+      portfolioUSD: 100000,
+      unitBps: 25,
+      convictionUnits: 2,
+      selectedAssetId: 'GOLD',
+      customEntry: 2745.0,
+      customATR: 32.5,
+      tradeDirection: 'LONG',
+      ytdReturnPct: 2.5,
+      currentVarPct: 2.2
+    };
+
+    let activeCharts = [];
+
+    function destroyCharts() {
+      activeCharts.forEach((c) => { try { c.destroy(); } catch {} });
+      activeCharts = [];
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+        warning: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+        info: 'bg-slate-900/95 border-sky-500/40 text-sky-200'
+      };
+      el.innerHTML = `<div class="px-4 py-3 rounded-xl border shadow-2xl text-sm font-medium ${colors[type] || colors.info}">${msg}</div>`;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function formatUSD(v) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v);
+    }
+
+    function syncAutoWeights() {
+      if (state.autoRegimeWeights) {
+        const preset = REGIME_WEIGHT_PRESETS[state.data.regime.cyclePhase] || REGIME_WEIGHT_PRESETS['Slowing Growth'];
+        state.weights = { ...preset.weights };
+      }
+    }
+
+    function syncSelectedAsset() {
+      const found = state.data.assets.find((a) => a.id === state.selectedAssetId) || state.data.assets[0];
+      if (found) {
+        state.selectedAssetId = found.id;
+        state.customEntry = found.price;
+        state.customATR = found.atr20 || 1;
+      }
+    }
+
+    function getScoredAssets() {
+      const w = state.weights;
+      const total = (w.value + w.trend + w.carry + w.fundamentals) || 1;
+      return state.data.assets.map((a) => {
+        const raw = (a.factors.value * w.value + a.factors.trend * w.trend + a.factors.carry * w.carry + a.factors.fundamentals * w.fundamentals) / total;
+        const pen = ((a.riskOverlay?.illiquidity || 0) * 0.3 + (a.riskOverlay?.tailRisk || 0) * 0.4);
+        const fin = state.applyRiskOverlay ? raw * (1 - pen) : raw;
+        return {
+          ...a,
+          finalScore: Number(Math.max(-2, Math.min(2, fin)).toFixed(2)),
+          riskHaircutPct: Math.round(pen * 100)
+        };
+      }).sort((a, b) => b.finalScore - a.finalScore);
+    }
+
+    // =========================================================================
+    // 3. DATA LOADING (AUTO-LOAD ./data/market_data.json OR CUSTOM URL)
+    // =========================================================================
+    async function loadJsonData(url, label, silentFail = false) {
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        if (!json.regime || !Array.isArray(json.assets)) throw new Error('Ungültiges JSON-Format');
+        state.data = json;
+        state.isLive = true;
+        state.sourceLabel = label;
+        state.selectedQueryId = json.queries?.[0]?.id || 'q1';
+        syncAutoWeights();
+        syncSelectedAsset();
+        updateHeaderMeta();
+        render();
+        if (!silentFail) showToast(`Live-Daten geladen (${label})!`, 'success');
+        return true;
+      } catch (err) {
+        if (!silentFail) showToast(`Laden fehlgeschlagen: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    function updateHeaderMeta() {
+      const dt = state.data.meta?.lastUpdated ? new Date(state.data.meta.lastUpdated).toLocaleDateString('de-CH') : '—';
+      document.getElementById('meta-updated').textContent = `Stand: ${dt}`;
+      const srcEl = document.getElementById('meta-source');
+      srcEl.textContent = state.sourceLabel;
+      srcEl.className = state.isLive ? 'text-emerald-400 font-medium' : 'text-amber-400 font-medium';
+    }
+
+    // =========================================================================
+    // 4. RENDERING ENGINE
+    // =========================================================================
+    const TABS = [
+      { id: 'regime', label: 'Regime & Makro' },
+      { id: 'scoring', label: 'Asset-Scoring (Kap. 6)' },
+      { id: 'indicators', label: 'Indikatoren & Cross-Asset' },
+      { id: 'sentiment', label: 'Sentiment, Queries & Analogs' },
+      { id: 'risk', label: '2N Sizing & Risk (USD)' }
+    ];
+
+    function renderTabs() {
+      const nav = document.getElementById('nav-tabs');
+      nav.innerHTML = TABS.map((t) => {
+        const active = state.activeTab === t.id;
+        return `<button data-tab="${t.id}" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+          active ? 'bg-slate-800 text-white border border-slate-700 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+        }">${t.label}</button>`;
+      }).join('');
+      nav.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+    }
+
+    function scoreBadgeHtml(score) {
+      if (score >= 1.0) return '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold border bg-emerald-500/20 text-emerald-300 border-emerald-500/40">STRONG LONG</span>';
+      if (score >= 0.35) return '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold border bg-emerald-500/10 text-emerald-400 border-emerald-500/25">LONG BIAS</span>';
+      if (score <= -1.0) return '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold border bg-rose-500/20 text-rose-300 border-rose-500/40">STRONG SHORT</span>';
+      if (score <= -0.35) return '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold border bg-rose-500/10 text-rose-400 border-rose-500/25">SHORT BIAS</span>';
+      return '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-semibold border bg-slate-700/50 text-slate-300 border-slate-600">NEUTRAL</span>';
+    }
+
+    function signalPillCls(sig) {
+      if (sig === 'Bullish') return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      if (sig === 'Bearish') return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      if (sig === 'Warning') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      return 'bg-slate-700/40 text-slate-300 border-slate-600/50';
+    }
+
+    function render() {
+      destroyCharts();
+      renderTabs();
+      const root = document.getElementById('app-content');
+      if (state.activeTab === 'regime') renderRegimeTab(root);
+      else if (state.activeTab === 'scoring') renderScoringTab(root);
+      else if (state.activeTab === 'indicators') renderIndicatorsTab(root);
+      else if (state.activeTab === 'sentiment') renderSentimentTab(root);
+      else if (state.activeTab === 'risk') renderRiskTab(root);
+    }
+
+    // --- TAB 1: REGIME & MAKRO ---
+    function renderRegimeTab(root) {
+      const r = state.data.regime;
+      const rot = SECTOR_ROTATION_MAP[r.cyclePhase] || SECTOR_ROTATION_MAP['Slowing Growth'];
+      const gaugePos = ((r.riskScore + 100) / 200) * 100;
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl border ${rot.bg} flex flex-col justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Konjunktur-Regime</span>
+            <div class="mt-3">
+              <div class="text-2xl font-bold ${rot.color}">${r.cyclePhase}</div>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${rot.macroHint}</p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/70 flex flex-col justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Risk-On / Risk-Off Switch</span>
+            <div class="mt-3">
+              <div class="flex items-baseline justify-between">
+                <span class="text-2xl font-bold text-white">${r.riskMode}</span>
+                <span class="text-sm font-mono text-sky-400">Score: ${r.riskScore > 0 ? '+' : ''}${r.riskScore} / 100</span>
+              </div>
+              <div class="mt-3 h-2.5 w-full bg-slate-800 rounded-full overflow-hidden relative">
+                <div class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 opacity-35 w-full"></div>
+                <div class="absolute top-0 bottom-0 w-2 bg-white rounded-full shadow" style="left: calc(${gaugePos}% - 4px)"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                <span>-100 RISK-OFF</span><span>0 NEUTRAL</span><span>+100 RISK-ON</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-2.5 text-xs">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400 block">Makro-Triebkräfte (Z-Scores & Wirkung)</span>
+            <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+              <div class="flex justify-between"><span class="text-slate-200 font-medium">Wachstums-Momentum</span><span class="font-mono font-semibold ${r.growthMomentum >= 0 ? 'text-emerald-400' : 'text-amber-400'}">${r.growthMomentum > 0 ? '+' : ''}${r.growthMomentum.toFixed(2)}σ</span></div>
+              <p class="text-[11px] text-slate-400 mt-1">${r.growthMomentum >= 0 ? 'Positiv: Stützt Unternehmensgewinne & Zykliker.' : 'Negativ: Verlangsamung begünstigt Defensive & Anleihen.'}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+              <div class="flex justify-between"><span class="text-slate-200 font-medium">Inflations-Druck</span><span class="font-mono font-semibold ${r.inflationTrend > 0.3 ? 'text-rose-400' : 'text-emerald-400'}">${r.inflationTrend > 0 ? '+' : ''}${r.inflationTrend.toFixed(2)}σ</span></div>
+              <p class="text-[11px] text-slate-400 mt-1">${r.inflationTrend > 0.3 ? 'Erhöht: Begrenzt Zinssenkungen; belastet Langläufer-Bonds.' : 'Moderat: Gibt Zentralbanken Raum für Lockerung.'}</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+              <div class="flex justify-between"><span class="text-slate-200 font-medium">Globale Liquidität</span><span class="font-mono font-semibold ${r.liquidityScore >= 0 ? 'text-sky-400' : 'text-rose-400'}">${r.liquidityScore > 0 ? '+' : ''}${r.liquidityScore.toFixed(2)}σ</span></div>
+              <p class="text-[11px] text-slate-400 mt-1">${r.liquidityScore >= 0 ? 'Stabil: Keine akute Kreditklemme im Finanzsystem.' : 'Angespannt: Erhöht Volatilität und drückt Multiples.'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/50">
+          <h2 class="text-sm font-semibold text-white mb-2">Systematische Makro-Zusammenfassung</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">${r.summary}</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+            <h3 class="text-sm font-semibold text-white mb-4">Zyklische Sektor-Rotation (Kap. 8, Fig. 8.3)</h3>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              ${['Recovery', 'Expansion', 'Slowing Growth', 'Contraction'].map((ph) => {
+                const isCur = r.cyclePhase === ph;
+                return `<div class="p-3 rounded-xl border text-xs ${isCur ? 'bg-sky-500/15 border-sky-400/50 text-white' : 'bg-slate-950/60 border-slate-800 text-slate-400'}">
+                  <div class="font-semibold flex items-center justify-between">${ph}${isCur ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-bold">AKTIV</span>' : ''}</div>
+                  <div class="mt-1.5 text-[11px] opacity-80">${SECTOR_ROTATION_MAP[ph].leaders.slice(0, 2).join(', ')}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-800 text-xs">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-emerald-400 block mb-1.5">Overweight (Favorisiert)</span>
+                <ul class="space-y-1 text-slate-200">${rot.leaders.map((s) => `<li>↗ ${s}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-rose-400 block mb-1.5">Underweight (Meiden)</span>
+                <ul class="space-y-1 text-slate-300">${rot.laggards.map((s) => `<li>↘ ${s}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+            <h3 class="text-sm font-semibold text-white mb-4">Zentralbank-Monitor & Taylor-Rule-Divergenz (Kap. 11)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400 font-mono">
+                    <th class="pb-2 pr-3">Zentralbank</th><th class="pb-2 px-2">Leitzins</th><th class="pb-2 px-2">Taylor Impl.</th><th class="pb-2 px-2">Stance</th><th class="pb-2 pl-2 text-right">Bilanz YoY</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  ${(r.centralBanks || []).map((cb) => {
+                    const diff = cb.policyRate - cb.taylorImplied;
+                    const stanceCls = cb.stance.includes('Hawkish') ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : cb.stance.includes('Dovish') ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-slate-700/50 text-slate-300 border-slate-600';
+                    return `<tr class="hover:bg-slate-800/30">
+                      <td class="py-2.5 pr-3 font-medium text-slate-200">${cb.bank}</td>
+                      <td class="py-2.5 px-2 font-mono text-white">${cb.policyRate.toFixed(2)}%</td>
+                      <td class="py-2.5 px-2 font-mono text-slate-300">${cb.taylorImplied.toFixed(2)}% <span class="text-[10px] ${diff > 0.1 ? 'text-rose-400' : diff < -0.1 ? 'text-emerald-400' : 'text-slate-500'}">(${diff > 0 ? '+' : ''}${Math.round(diff * 100)}bp)</span></td>
+                      <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] border ${stanceCls}">${cb.stance}</span></td>
+                      <td class="py-2.5 pl-2 text-right font-mono ${cb.balanceSheetYoY >= 0 ? 'text-emerald-400' : 'text-amber-400'}">${cb.balanceSheetYoY > 0 ? '+' : ''}${cb.balanceSheetYoY.toFixed(1)}%</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- TAB 2: ASSET-SCORING (KAP. 6) ---
+    function renderScoringTab(root) {
+      const scored = getScoredAssets();
+      const filtered = scored.filter((a) => state.assetClassFilter === 'ALL' || a.assetClass === state.assetClassFilter);
+      const sum = (state.weights.value + state.weights.trend + state.weights.carry + state.weights.fundamentals) || 1;
+      const preset = REGIME_WEIGHT_PRESETS[state.data.regime.cyclePhase] || REGIME_WEIGHT_PRESETS['Slowing Growth'];
+
+      root.innerHTML = `
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/70">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Systematisches Modell-Framework (Kap. 6: Value + Trend + Carry + Fundamentals)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">${state.autoRegimeWeights ? `Automatisch optimiert für das aktuelle Regime „${state.data.regime.cyclePhase}“.` : 'Manueller Modus: Passe die Gewichtungen frei an (automatisch auf 100% normalisiert).'}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="flex items-center gap-2 text-xs text-sky-200 cursor-pointer select-none bg-sky-500/10 px-3 py-2 rounded-lg border border-sky-500/30">
+                <input id="chk-auto-weights" type="checkbox" ${state.autoRegimeWeights ? 'checked' : ''} class="rounded accent-sky-500" />
+                Auto-Gewichtung (Regime)
+              </label>
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none bg-slate-950 px-3 py-2 rounded-lg border border-slate-800">
+                <input id="chk-risk-overlay" type="checkbox" ${state.applyRiskOverlay ? 'checked' : ''} class="rounded accent-sky-500" />
+                Risk-Factor-Overlay aktiv
+              </label>
+            </div>
+          </div>
+
+          ${state.autoRegimeWeights ? `
+            <div class="mb-4 p-3 rounded-xl bg-sky-950/30 border border-sky-500/25 text-xs text-sky-200">
+              <strong class="text-white">Auto-Regime aktiv (${state.data.regime.cyclePhase}):</strong> ${preset.reason} <span class="text-slate-400">(Häkchen entfernen für manuelle Steuerung)</span>
+            </div>` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${[
+              { key: 'value', label: 'Value (A%)' },
+              { key: 'trend', label: 'Trend (B%)' },
+              { key: 'carry', label: 'Carry (C%)' },
+              { key: 'fundamentals', label: 'Fundamentals (D%)' }
+            ].map((item) => {
+              const pct = Math.round((state.weights[item.key] / sum) * 100);
+              return `<div class="p-3 rounded-xl border ${state.autoRegimeWeights ? 'bg-slate-950/40 border-slate-800/70 opacity-85' : 'bg-slate-950/70 border-slate-800'}">
+                <div class="flex justify-between text-xs mb-2"><span class="text-slate-300 font-medium">${item.label}</span><span class="font-mono text-sky-400 font-bold">${pct}%</span></div>
+                <input type="range" min="0" max="100" data-wkey="${item.key}" value="${state.weights[item.key]}" ${state.autoRegimeWeights ? 'disabled' : ''} class="w-full h-1.5 bg-slate-800 rounded-lg accent-sky-400 ${state.autoRegimeWeights ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}" />
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-sm font-semibold text-white">Cross-Asset Conviction Ranking (-2 bis +2)</h3>
+            <div class="flex flex-wrap gap-1.5" id="asset-class-filters">
+              ${['ALL', 'FX', 'Equities', 'Fixed Income', 'Commodities'].map((c) => `
+                <button data-cls="${c}" class="px-2.5 py-1 rounded-md text-xs font-medium ${state.assetClassFilter === c ? 'bg-sky-500 text-slate-950 font-semibold' : 'bg-slate-800 text-slate-400 hover:text-white'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="h-64 w-full"><canvas id="chart-scores"></canvas></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-slate-950/70 border-b border-slate-800 text-slate-400 font-mono">
+                  <th class="py-3 px-4">Asset</th><th class="py-3 px-3">Klasse</th><th class="py-3 px-3 text-right">Preis / 1M</th>
+                  <th class="py-3 px-2 text-center">Value</th><th class="py-3 px-2 text-center">Trend</th><th class="py-3 px-2 text-center">Carry</th><th class="py-3 px-2 text-center">Fund.</th>
+                  <th class="py-3 px-3 text-center">Haircut</th><th class="py-3 px-3 text-center">Score</th><th class="py-3 px-4">Bias & These</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${filtered.map((a) => `
+                  <tr class="hover:bg-slate-800/40">
+                    <td class="py-3 px-4"><div class="font-semibold text-white">${a.name}</div><div class="text-[10px] font-mono text-slate-500">${a.ticker}</div></td>
+                    <td class="py-3 px-3 text-slate-300">${a.assetClass}</td>
+                    <td class="py-3 px-3 text-right font-mono"><div class="text-white">${a.price}</div><div class="${a.change1m >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${a.change1m > 0 ? '+' : ''}${a.change1m}%</div></td>
+                    ${['value', 'trend', 'carry', 'fundamentals'].map((k) => {
+                      const v = a.factors[k];
+                      return `<td class="py-3 px-2 text-center font-mono ${v > 0.3 ? 'text-emerald-400' : v < -0.3 ? 'text-rose-400' : 'text-slate-400'}">${v > 0 ? '+' : ''}${v.toFixed(1)}</td>`;
+                    }).join('')}
+                    <td class="py-3 px-3 text-center font-mono text-amber-400">${state.applyRiskOverlay ? `-${a.riskHaircutPct}%` : 'Aus'}</td>
+                    <td class="py-3 px-3 text-center font-mono text-sm font-bold text-white">${a.finalScore > 0 ? '+' : ''}${a.finalScore.toFixed(2)}</td>
+                    <td class="py-3 px-4 max-w-xs">${scoreBadgeHtml(a.finalScore)}<p class="text-[11px] text-slate-400 mt-1">${a.thesis}</p></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Events
+      document.getElementById('chk-auto-weights').addEventListener('change', (e) => {
+        state.autoRegimeWeights = e.target.checked;
+        syncAutoWeights();
+        render();
+      });
+      document.getElementById('chk-risk-overlay').addEventListener('change', (e) => {
+        state.applyRiskOverlay = e.target.checked;
+        render();
+      });
+      root.querySelectorAll('input[data-wkey]').forEach((sl) => {
+        sl.addEventListener('input', (e) => {
+          state.weights[e.target.dataset.wkey] = Number(e.target.value);
+          render();
+        });
+      });
+      document.getElementById('asset-class-filters').querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => { state.assetClassFilter = b.dataset.cls; render(); });
+      });
+
+      // Chart
+      const ctx = document.getElementById('chart-scores').getContext('2d');
+      activeCharts.push(new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: filtered.map((a) => a.id),
+          datasets: [{
+            label: 'Finaler Score',
+            data: filtered.map((a) => a.finalScore),
+            backgroundColor: filtered.map((a) => a.finalScore >= 0.35 ? '#10b981' : a.finalScore <= -0.35 ? '#f43f5e' : '#64748b'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: -2, max: 2, grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      }));
+    }
+
+    // --- TAB 3: INDIKATOREN & CROSS-ASSET ---
+    function renderIndicatorsTab(root) {
+      const inds = (state.data.indicators || []).filter((i) => state.indicatorFilter === 'ALL' || i.category === state.indicatorFilter);
+      const corrs = state.data.crossAsset?.correlations || [];
+
+      root.innerHTML = `
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Operationalisierter Indikatoren-Katalog (Kap. 7–12)</h2>
+              <p class="text-xs text-slate-400">Jede Box erklärt Mechanismus (Weshalb) und direkte Konsequenz (Auswirkung).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="ind-filters">
+              ${['ALL', 'Fixed Income', 'Equities', 'FX', 'Commodities', 'Macro & CB'].map((c) => `
+                <button data-cat="${c}" class="px-2.5 py-1 rounded-md text-xs font-medium ${state.indicatorFilter === c ? 'bg-sky-500 text-slate-950 font-semibold' : 'bg-slate-800 text-slate-400 hover:text-white'}">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${inds.map((ind) => `
+              <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-mono uppercase text-slate-500">${ind.category}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${signalPillCls(ind.signal)}">${ind.signal}</span>
+                  </div>
+                  <h4 class="text-sm font-semibold text-white">${ind.name}</h4>
+                  <div class="mt-1.5 flex items-baseline gap-2">
+                    <span class="text-xl font-mono font-bold text-sky-400">${ind.value}</span>
+                    <span class="text-xs font-mono text-slate-400">${ind.change}</span>
+                  </div>
+                  <div class="mt-3 space-y-2">
+                    <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                      <span class="text-[10px] font-mono uppercase text-sky-400 block mb-0.5">Weshalb (Mechanismus)</span>
+                      <p class="text-xs text-slate-300 leading-relaxed">${ind.why || ind.interpretation}</p>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                      <span class="text-[10px] font-mono uppercase text-amber-400 block mb-0.5">Auswirkung (Trading-Impact)</span>
+                      <p class="text-xs text-slate-200 leading-relaxed">${ind.impact || ind.interpretation}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-slate-800/80 flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>API-Quelle:</span><span class="text-slate-300">${ind.modernSource}</span>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+          <h3 class="text-sm font-semibold text-white mb-1">Cross-Asset-Beziehungen & Korrelations-Monitor (Kap. 4 & 7)</h3>
+          <p class="text-xs text-slate-400 mb-4">Erkennt Gleichläufe, Klumpenrisiken und Regime-Divergenzen.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${corrs.map((row) => {
+              const isDiv = row.status === 'Divergence';
+              return `<div class="p-4 rounded-xl border ${isDiv ? 'bg-amber-950/15 border-amber-500/35' : 'bg-slate-950/70 border-slate-800'} flex flex-col justify-between gap-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-bold text-white">${row.pair}</h4>
+                    <div class="text-xs font-mono mt-1 text-slate-400">
+                      Erwartung: <strong class="text-slate-200">${row.expected}</strong> | 90T Realisiert: <strong class="${isDiv ? 'text-amber-400' : 'text-sky-400'}">${row.current90d > 0 ? '+' : ''}${row.current90d.toFixed(2)}</strong>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold border ${isDiv ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'}">${isDiv ? '⚠ Regime-Divergenz' : '✓ Bestätigt'}</span>
+                </div>
+                <div class="space-y-2">
+                  <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                    <span class="text-[10px] font-mono uppercase text-sky-400 block mb-0.5">Weshalb hängen diese Assets zusammen?</span>
+                    <p class="text-xs text-slate-300 leading-relaxed">${row.why || row.note}</p>
+                  </div>
+                  <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800/80">
+                    <span class="text-[10px] font-mono uppercase text-amber-400 block mb-0.5">Auswirkung für Trading & Portfolio-Risiko</span>
+                    <p class="text-xs text-slate-200 leading-relaxed">${row.impact || row.note}</p>
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('ind-filters').querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => { state.indicatorFilter = b.dataset.cat; render(); });
+      });
+    }
+
+    // --- TAB 4: SENTIMENT, QUERIES & ANALOGS ---
+    function renderSentimentTab(root) {
+      const queries = state.data.queries || [];
+      const activeQ = queries.find((q) => q.id === state.selectedQueryId) || queries[0];
+      const analog = state.data.analog;
+
+      root.innerHTML = `
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+          <h2 class="text-sm font-semibold text-white mb-1">Moving-Average Trend-Matrix & CFTC Positioning Extreme (Kap. 2 & 5)</h2>
+          <p class="text-xs text-slate-400 mb-4">Warnt bei Trend-Wechseln und überfüllten CFTC-Spekulanten-Positionen (|3Y Z-Score| &gt; 1.5).</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 font-mono">
+                  <th class="py-2.5 pr-3">Asset</th><th class="py-2.5 px-2 text-center">ST MA</th><th class="py-2.5 px-2 text-center">LT MA</th><th class="py-2.5 px-3">Trend-Regime</th><th class="py-2.5 px-3 text-right">CFTC Net % OI</th><th class="py-2.5 px-3 text-right">3Y Z-Score</th><th class="py-2.5 pl-3">Contrarian-Filter</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${state.data.assets.map((a) => `
+                  <tr class="hover:bg-slate-800/30">
+                    <td class="py-2.5 pr-3 font-medium text-white">${a.name} <span class="text-slate-500 font-mono">(${a.id})</span></td>
+                    <td class="py-2.5 px-2 text-center font-mono font-bold ${a.trendMatrix.stMA === '+' ? 'text-emerald-400' : 'text-rose-400'}">${a.trendMatrix.stMA}</td>
+                    <td class="py-2.5 px-2 text-center font-mono font-bold ${a.trendMatrix.ltMA === '+' ? 'text-emerald-400' : 'text-rose-400'}">${a.trendMatrix.ltMA}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${a.trendMatrix.state === 'Trend Reversal' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : a.trendMatrix.state === 'New Trend' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'}">${a.trendMatrix.state}</span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300">${a.cftc.netSpecPctOI > 0 ? '+' : ''}${a.cftc.netSpecPctOI}%</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold ${Math.abs(a.cftc.zScore3Y) >= 1.5 ? 'text-amber-400' : 'text-slate-400'}">${a.cftc.zScore3Y > 0 ? '+' : ''}${a.cftc.zScore3Y.toFixed(2)}σ</td>
+                    <td class="py-2.5 pl-3">${a.cftc.signal !== 'Neutral' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠ ${a.cftc.signal}</span>` : '<span class="text-slate-500">Ausgeglichen</span>'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-semibold text-white">Historische Event-Queries (Kap. 3)</h3>
+              <select id="sel-query" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                ${queries.map((q) => `<option value="${q.id}" ${q.id === activeQ?.id ? 'selected' : ''}>${q.event}</option>`).join('')}
+              </select>
+            </div>
+            ${activeQ ? `
+              <p class="text-xs text-slate-400 mb-3">${activeQ.description} <span class="font-mono text-sky-400">(n = ${activeQ.sampleSize})</span></p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                  <thead><tr class="border-b border-slate-800 text-slate-400"><th class="py-2 pr-2 font-sans">Asset</th><th class="py-2 px-2 text-right">+1T</th><th class="py-2 px-2 text-right">+5T</th><th class="py-2 px-2 text-right">+2W</th><th class="py-2 px-2 text-right">+1M</th><th class="py-2 px-2 text-right">% Up</th><th class="py-2 pl-2 text-right">StdDev</th></tr></thead>
+                  <tbody class="divide-y divide-slate-800/60">
+                    ${activeQ.results.map((r) => `<tr>
+                      <td class="py-2.5 pr-2 font-sans font-medium text-white">${r.asset}</td>
+                      ${[r.d1, r.d5, r.w2, r.m1].map((v) => `<td class="py-2.5 px-2 text-right ${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</td>`).join('')}
+                      <td class="py-2.5 px-2 text-right text-sky-300">${r.winRateUp}%</td>
+                      <td class="py-2.5 pl-2 text-right text-slate-400">±${r.stdDev}%</td>
+                    </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>` : ''}
+          </div>
+
+          <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-semibold text-white">Historischer Analog: ${analog.assetName}</h3>
+                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-xs font-bold border border-sky-500/30">r = ${Math.round(analog.correlation * 100)}%</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-4 leading-relaxed">${analog.macroContext}</p>
+            </div>
+            <div class="h-56 w-full"><canvas id="chart-analog"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('sel-query')?.addEventListener('change', (e) => {
+        state.selectedQueryId = e.target.value;
+        render();
+      });
+
+      const ctx = document.getElementById('chart-analog').getContext('2d');
+      activeCharts.push(new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: analog.series.map((s) => s.day),
+          datasets: [
+            { label: analog.currentLabel, data: analog.series.map((s) => s.current), borderColor: '#38bdf8', backgroundColor: '#38bdf8', borderWidth: 2.5, tension: 0.25 },
+            { label: analog.historicalLabel, data: analog.series.map((s) => s.analog), borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0.25 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+          }
+        }
+      }));
+    }
+
+    // --- TAB 5: 2N SIZING & RISK (USD) ---
+    function renderRiskTab(root) {
+      const riskBps = state.unitBps * state.convictionUnits;
+      const riskDollar = state.portfolioUSD * (riskBps / 10000);
+      const stopDist = Math.max(0.0001, 2 * state.customATR);
+      const targetDist = stopDist * 3;
+      const qty = riskDollar / stopDist;
+      const notional = qty * state.customEntry;
+      const lev = state.portfolioUSD > 0 ? notional / state.portfolioUSD : 0;
+      const stopPrice = state.tradeDirection === 'LONG' ? state.customEntry - stopDist : state.customEntry + stopDist;
+      const targetPrice = state.tradeDirection === 'LONG' ? state.customEntry + targetDist : state.customEntry - targetDist;
+      const evBps = 0.4 * (riskBps * 3) - 0.6 * riskBps;
+      const dec = state.customEntry < 10 ? 4 : 2;
+
+      let varLim = 5.0, varTxt = 'Standard-Limit (5.0% Daily 95% VaR)';
+      if (state.ytdReturnPct >= 10) { varLim = 7.0; varTxt = 'House-Money Stufe 2 (+10% YTD -> 7.0% VaR)'; }
+      else if (state.ytdReturnPct >= 5) { varLim = 6.0; varTxt = 'House-Money Stufe 1 (+5% YTD -> 6.0% VaR)'; }
+      else if (state.ytdReturnPct <= -5) { varLim = 3.0; varTxt = 'DRAWDOWN-ALARM (-5% YTD -> Timeout / 3.0% VaR)'; }
+      else if (state.ytdReturnPct <= -2.5) { varLim = 4.0; varTxt = 'Risikoreduktion (-2.5% YTD -> 4.0% VaR)'; }
+      const utilPct = (state.currentVarPct / varLim) * 100;
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 p-5 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-4">
+            <h2 class="text-sm font-semibold text-white border-b border-slate-800 pb-3">2N Position-Sizing Rechner (USD)</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-[11px] font-mono text-slate-400 block mb-1">Kontogröße (USD)</label><input id="in-port" type="number" value="${state.portfolioUSD}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" /></div>
+              <div><label class="text-[11px] font-mono text-slate-400 block mb-1">1 Unit Risiko (bps)</label><input id="in-bps" type="number" value="${state.unitBps}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" /></div>
+            </div>
+            <div>
+              <label class="text-[11px] font-mono text-slate-400 block mb-1">Asset aus Watchlist laden</label>
+              <select id="in-asset" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                ${state.data.assets.map((a) => `<option value="${a.id}" ${a.id === state.selectedAssetId ? 'selected' : ''}>${a.name} (${a.id}) — Preis: ${a.price} | ATR: ${a.atr20}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-[11px] font-mono text-slate-400 block mb-1">Einstiegspreis</label><input id="in-entry" type="number" step="any" value="${state.customEntry}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" /></div>
+              <div><label class="text-[11px] font-mono text-slate-400 block mb-1">20T ATR (N)</label><input id="in-atr" type="number" step="any" value="${state.customATR}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-mono text-slate-400 block mb-1">Conviction (Units: ${state.convictionUnits})</label>
+                <input id="in-units" type="range" min="1" max="4" step="0.5" value="${state.convictionUnits}" class="w-full accent-sky-500 mt-2" />
+              </div>
+              <div>
+                <label class="text-[11px] font-mono text-slate-400 block mb-1">Richtung</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button id="btn-long" class="py-2 rounded-lg text-xs font-bold border ${state.tradeDirection === 'LONG' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-slate-950 text-slate-400 border-slate-800'}">LONG</button>
+                  <button id="btn-short" class="py-2 rounded-lg text-xs font-bold border ${state.tradeDirection === 'SHORT' ? 'bg-rose-500/20 text-rose-300 border-rose-500/50' : 'bg-slate-950 text-slate-400 border-slate-800'}">SHORT</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 p-5 rounded-2xl border border-slate-800 bg-slate-900/60 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-sm font-semibold text-white mb-4">Trade-Sizing Output & 1:3 Risk/Reward Profil</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800"><span class="text-[10px] font-mono text-slate-400 uppercase">Risiko-Kapital</span><div class="text-lg font-mono font-bold text-rose-400 mt-1">${formatUSD(riskDollar)}</div><span class="text-[11px] font-mono text-slate-500">${riskBps} bps (${(riskBps / 100).toFixed(2)}%)</span></div>
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800"><span class="text-[10px] font-mono text-slate-400 uppercase">Notional</span><div class="text-lg font-mono font-bold text-white mt-1">${formatUSD(notional)}</div><span class="text-[11px] font-mono text-sky-400">Hebel: ${lev.toFixed(2)}x | ${qty.toFixed(2)} Stk.</span></div>
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800"><span class="text-[10px] font-mono text-slate-400 uppercase">2N Stop-Loss</span><div class="text-lg font-mono font-bold text-amber-400 mt-1">${stopPrice.toFixed(dec)}</div><span class="text-[11px] font-mono text-slate-500">±${stopDist.toFixed(dec)}</span></div>
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800"><span class="text-[10px] font-mono text-slate-400 uppercase">1:3 Zielkurs (6N)</span><div class="text-lg font-mono font-bold text-emerald-400 mt-1">${targetPrice.toFixed(dec)}</div><span class="text-[11px] font-mono text-slate-500">Reward: ${formatUSD(riskDollar * 3)}</span></div>
+                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 sm:col-span-2"><span class="text-[10px] font-mono text-slate-400 uppercase">Erwartungswert (EV bei 40% Trefferquote)</span><div class="text-lg font-mono font-bold text-emerald-400 mt-1">+${evBps.toFixed(1)} bps pro Trade</div><span class="text-[11px] text-slate-400">40% × +${riskBps * 3} bps − 60% × ${riskBps} bps</span></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap justify-between gap-2 text-xs">
+                <span class="font-semibold text-white">Dynamische VaR-Auslastung & Drawdown-Regel</span>
+                <span class="font-mono font-semibold ${state.ytdReturnPct <= -5 ? 'text-rose-400' : state.ytdReturnPct >= 5 ? 'text-emerald-400' : 'text-sky-400'}">${varTxt}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px]">
+                <div><div class="flex justify-between text-slate-400 mb-1"><span>YTD P&L (%)</span><span class="font-mono text-white">${state.ytdReturnPct > 0 ? '+' : ''}${state.ytdReturnPct}%</span></div><input id="in-ytd" type="range" min="-8" max="15" step="0.5" value="${state.ytdReturnPct}" class="w-full accent-emerald-500" /></div>
+                <div><div class="flex justify-between text-slate-400 mb-1"><span>Aktueller 95% VaR (%)</span><span class="font-mono text-white">${state.currentVarPct.toFixed(1)}% / ${varLim.toFixed(1)}%</span></div><input id="in-var" type="range" min="0" max="8" step="0.2" value="${state.currentVarPct}" class="w-full accent-sky-500" /></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-slate-400">Risk Utilization</span><span class="font-mono font-bold ${utilPct > 100 ? 'text-rose-400' : utilPct > 80 ? 'text-amber-400' : 'text-emerald-400'}">${Math.round(utilPct)}%</span></div>
+                <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${utilPct > 100 ? 'bg-rose-500' : utilPct > 80 ? 'bg-amber-500' : 'bg-sky-500'}" style="width: ${Math.min(100, utilPct)}%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-slate-800 bg-slate-900/60">
+          <h3 class="text-sm font-semibold text-white mb-3">Historische Stress-Tests / Tail-Events (Tab. 2.1)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead><tr class="border-b border-slate-800 text-slate-400"><th class="py-2 pr-2 font-sans">Szenario</th><th class="py-2 px-2 text-right">SPX</th><th class="py-2 px-2 text-right">10Y TSY</th><th class="py-2 px-2 text-right">DXY</th><th class="py-2 px-2 text-right">Gold</th><th class="py-2 pl-2 text-right">WTI</th></tr></thead>
+              <tbody class="divide-y divide-slate-800/60">
+                ${(state.data.stressTests || []).map((st) => `<tr>
+                  <td class="py-2 pr-2 font-sans text-slate-200">${st.event}</td>
+                  ${[st.spx, st.ust10y, st.dxy, st.gold, st.wti].map((v) => `<td class="py-2 px-2 text-right ${v >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${v > 0 ? '+' : ''}${v}%</td>`).join('')}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Bindings
+      document.getElementById('in-port').addEventListener('change', (e) => { state.portfolioUSD = Math.max(1000, Number(e.target.value)); render(); });
+      document.getElementById('in-bps').addEventListener('change', (e) => { state.unitBps = Math.max(5, Number(e.target.value)); render(); });
+      document.getElementById('in-asset').addEventListener('change', (e) => { state.selectedAssetId = e.target.value; syncSelectedAsset(); render(); });
+      document.getElementById('in-entry').addEventListener('change', (e) => { state.customEntry = Number(e.target.value); render(); });
+      document.getElementById('in-atr').addEventListener('change', (e) => { state.customATR = Math.max(0.0001, Number(e.target.value)); render(); });
+      document.getElementById('in-units').addEventListener('input', (e) => { state.convictionUnits = Number(e.target.value); render(); });
+      document.getElementById('btn-long').addEventListener('click', () => { state.tradeDirection = 'LONG'; render(); });
+      document.getElementById('btn-short').addEventListener('click', () => { state.tradeDirection = 'SHORT'; render(); });
+      document.getElementById('in-ytd').addEventListener('input', (e) => { state.ytdReturnPct = Number(e.target.value); render(); });
+      document.getElementById('in-var').addEventListener('input', (e) => { state.currentVarPct = Number(e.target.value); render(); });
+    }
+
+    // =========================================================================
+    // 5. MODAL & STARTUP
+    // =========================================================================
+    const modal = document.getElementById('github-modal');
+    const urlInput = document.getElementById('input-github-url');
+
+    const openModal = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+    const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+
+    document.getElementById('btn-open-modal').addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-close-modal-2').addEventListener('click', closeModal);
+    document.getElementById('btn-load-url').addEventListener('click', async () => {
+      const u = urlInput.value.trim();
+      if (!u) return showToast('Bitte eine URL eingeben.', 'warning');
+      try { localStorage.setItem('gm_custom_url', u); } catch {}
+      if (await loadJsonData(u, 'Live GitHub Feed')) closeModal();
+    });
+    document.getElementById('btn-load-local').addEventListener('click', async () => {
+      try { localStorage.removeItem('gm_custom_url'); } catch {}
+      if (await loadJsonData('./data/market_data.json', 'Live GitHub Pages Feed')) closeModal();
+    });
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state.data = DEFAULT_MARKET_DATA;
+      state.isLive = false;
+      state.sourceLabel = 'Demo-Modus (Fallback)';
+      syncAutoWeights();
+      syncSelectedAsset();
+      updateHeaderMeta();
+      render();
+      closeModal();
+      showToast('Demo-Daten geladen.', 'info');
+    });
+    document.getElementById('btn-quick-sync').addEventListener('click', () => {
+      const saved = (() => { try { return localStorage.getItem('gm_custom_url'); } catch { return null; } })();
+      loadJsonData(saved || './data/market_data.json', saved ? 'Live GitHub Feed' : 'Live GitHub Pages Feed');
+    });
+
+    // Startup: Zuerst gespeicherte URL oder ./data/market_data.json automatisch laden
+    (async function init() {
+      syncAutoWeights();
+      syncSelectedAsset();
+      updateHeaderMeta();
+      render();
+
+      const savedUrl = (() => { try { return localStorage.getItem('gm_custom_url'); } catch { return null; } })();
+      if (savedUrl) {
+        urlInput.value = savedUrl;
+        await loadJsonData(savedUrl, 'Live GitHub Feed', true);
+      } else {
+        await loadJsonData('./data/market_data.json', 'Live GitHub Pages Feed', true);
+      }
+    })();
+  </script>
+</body>
+</html>
