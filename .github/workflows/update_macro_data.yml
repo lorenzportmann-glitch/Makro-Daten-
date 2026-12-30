@@ -1,0 +1,36 @@
+name: Update Global Macro Data
+
+on:
+  schedule:
+    # Läuft Mo-Fr um 06:30 UTC (07:30/08:30 Uhr Schweizer Zeit)
+    - cron: '30 6 * * 1-5'
+  workflow_dispatch: # Erlaubt manuellen Start per Klick
+
+permissions:
+  contents: write
+
+jobs:
+  build-macro-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Abhängigkeiten installieren
+        run: pip install -r requirements.txt
+
+      - name: Marktdaten abrufen & market_data.json generieren
+        run: python fetch_macro_data.py
+
+      - name: Aktualisierte JSON-Datei committen & pushen
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/market_data.json
+          git diff --staged --quiet || git commit -m "chore: update global macro market_data.json"
+          git push
